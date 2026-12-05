@@ -39,6 +39,7 @@
     "Kamu Kurumu": P('<path d="M3.5 20.5h17M4.5 9h15L12 4z"/><path d="M6.5 9v9M10 9v9M14 9v9M17.5 9v9M4.5 18h15"/>'),
     "Üniversite": P('<path d="M2.5 9 12 4.5 21.5 9 12 13.5z"/><path d="M6.5 11v5c1.6 1.4 3.6 2 5.5 2s3.9-.6 5.5-2v-5M21.5 9v5.5"/>'),
     "Sağlık": P('<path d="M9.3 3.8h5.4v5.5h5.5v5.4h-5.5v5.5H9.3v-5.5H3.8V9.3h5.5z"/>'),
+    saglikOn: P('<path d="M9.3 3.8h5.4v5.5h5.5v5.4h-5.5v5.5H9.3v-5.5H3.8V9.3h5.5z" fill="currentColor"/>'),
     "Güvenlik": P('<path d="M12 3 4.5 5.8v5.6c0 4.6 3.1 8.1 7.5 9.6 4.4-1.5 7.5-5 7.5-9.6V5.8z"/><path d="m8.8 12 2.3 2.3 4.2-4.4"/>'),
     Kamu: P('<rect x="3.5" y="7" width="17" height="12.5" rx="2"/><path d="M9 7V5.3a1.3 1.3 0 0 1 1.3-1.3h3.4A1.3 1.3 0 0 1 15 5.3V7M3.5 12.5h17"/>'),
   };
@@ -83,7 +84,7 @@
   // ------------------------------------------------------------ durum
   const S = {
     data: [], byId: new Map(), guncelleme: null, durum: null, yuklendi: false, hata: null,
-    tab: "akis", il: store.get("il", null), chip: "hepsi", haberChip: "hepsi", yerelChip: "hepsi",
+    tab: "akis", il: store.get("il", null), chip: "hepsi", saglikChip: "hepsi", haberChip: "hepsi", yerelChip: "hepsi",
     yerelPersonel: store.get("yerelPersonel", false), q: "", ptab: "kayit",
     likes: new Set(store.get("likes", [])), saves: store.get("saves", {}),
     follow: store.get("follow", ["Sakarya"]), seen: store.get("seen", {}),
@@ -167,6 +168,7 @@
     if (k.cocuk) t.push(["Çocuk gelişimi", 1]);
     if (k.engelli) t.push(["Engelli", 0]);
     if (k.tur === "yerel" && k.personel) t.push(["Belediye duyurusu", 0]);
+    if (k.tur === "haber") t.push(["Haber", 0]);
     return `<div class="tags">${t.map(([x, s]) => `<span class="tag${s ? " solid" : ""}">${esc(x)}</span>`).join("")}</div>`;
   }
   const resmi = (k) => k.tur === "yerel" && /Belediyesi$/.test(k.kaynak || "");
@@ -309,6 +311,48 @@
       </div><div style="height:20px"></div>`;
   }
 
+  // ------------------------------------------------------------ SAĞLIK BAKANLIĞI
+  const SCHIPS = [
+    ["hepsi", "Tümü", () => true],
+    ["ilan", "İlanlar", (k) => k.tur === "ilan"],
+    ["isci", "Sürekli işçi", (k) => k.tur === "ilan" && !!k.isci],
+    ["haber", "Kura ve atama", (k) => k.tur === "haber"],
+    ["sakarya", "Sakarya", (k) => k.il === "Sakarya"],
+  ];
+  let saglikListe = [], saglikSayfa = 0, saglikGoz = null;
+  function renderSaglik() {
+    const taban = S.data.filter((k) => k.saglik && (k.tur === "ilan" || k.tur === "haber"));
+    if (!SCHIPS.some((c) => c[0] === S.saglikChip)) S.saglikChip = "hepsi";
+    $("#saglikChips").innerHTML = SCHIPS.map(([id, ad, fn]) => {
+      const n = taban.filter(fn).length;
+      return `<button class="chip${S.saglikChip === id ? " on" : ""}" data-schip="${id}">${esc(ad)}<span class="n">${n}</span></button>`;
+    }).join("");
+    const kutu = $("#saglikIcerik");
+    if (!S.yuklendi) { kutu.innerHTML = skeleton(); return; }
+    const fn = SCHIPS.find((c) => c[0] === S.saglikChip)[2];
+    const gorulen = new Set();
+    saglikListe = taban.filter(fn).filter((k) => {
+      const anahtar = norm(k.baslik).replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter(Boolean).slice(0, 6).join(" ");
+      if (gorulen.has(anahtar)) return false; gorulen.add(anahtar); return true;
+    });
+    if (!saglikListe.length) {
+      kutu.innerHTML = empty(I["Sağlık"], "Bu başlıkta şu an bir şey yok", "Bakanlık yeni bir ilan ya da duyuru yayınladığında burada görünecek.");
+      return;
+    }
+    kutu.innerHTML = `<div class="feed" id="saglikFeed"></div><div class="sentinel" id="saglikSon"></div>`;
+    saglikSayfa = 0; saglikDaha();
+    if (saglikGoz) saglikGoz.disconnect();
+    saglikGoz = new IntersectionObserver((e) => { if (e[0].isIntersecting) saglikDaha(); }, { rootMargin: "900px" });
+    saglikGoz.observe($("#saglikSon"));
+  }
+  function saglikDaha() {
+    const feed = $("#saglikFeed"); if (!feed) return;
+    const dilim = saglikListe.slice(saglikSayfa * 12, (saglikSayfa + 1) * 12);
+    if (!dilim.length) return;
+    feed.insertAdjacentHTML("beforeend", dilim.map(postHtml).join(""));
+    saglikSayfa++;
+  }
+
   // ------------------------------------------------------------ HABER
   const HCHIPS = [
     ["hepsi", "Tümü", () => true],
@@ -382,7 +426,8 @@
   function rozet() {
     const yeniAkis = S.prevVisit ? akisKaynak().filter(yeniMi).length : 0;
     const yeniYerel = S.prevVisit ? S.data.filter((k) => k.tur === "yerel" && k.personel && yeniMi(k)).length : 0;
-    const tabs = { akis: [I.home, I.homeOn, yeniAkis], ara: [I.search, I.searchOn, 0], haber: [I.news, I.newsOn, 0], yerel: [I.pin, I.pinOn, yeniYerel], profil: [I.user, I.userOn, 0] };
+    const yeniSaglik = S.prevVisit ? S.data.filter((k) => k.saglik && k.tur === "ilan" && yeniMi(k)).length : 0;
+    const tabs = { akis: [I.home, I.homeOn, yeniAkis], ara: [I.search, I.searchOn, 0], saglik: [I["Sağlık"], I.saglikOn, yeniSaglik], haber: [I.news, I.newsOn, 0], yerel: [I.pin, I.pinOn, yeniYerel], profil: [I.user, I.userOn, 0] };
     for (const b of document.querySelectorAll("#tabbar button")) {
       const [off, on, n] = tabs[b.dataset.tab];
       const aktif = b.dataset.tab === S.tab;
@@ -395,7 +440,7 @@
   }
   function render() {
     rozet();
-    ({ akis: renderAkis, ara: renderAra, haber: renderHaber, yerel: renderYerel, profil: renderProfil })[S.tab]();
+    ({ akis: renderAkis, ara: renderAra, saglik: renderSaglik, haber: renderHaber, yerel: renderYerel, profil: renderProfil })[S.tab]();
   }
   function sekme(t) {
     if (t === S.tab) { window.scrollTo({ top: 0, behavior: "smooth" }); return; }
@@ -578,6 +623,7 @@
     const t = e.target;
     const tab = t.closest("#tabbar button"); if (tab) { sekme(tab.dataset.tab); return; }
     const chip = t.closest("[data-chip]"); if (chip) { S.chip = chip.dataset.chip; render(); window.scrollTo(0, Math.min(window.scrollY, $("#stories").offsetHeight)); return; }
+    const sc = t.closest("[data-schip]"); if (sc) { S.saglikChip = sc.dataset.schip; renderSaglik(); window.scrollTo(0, 0); return; }
     const hc = t.closest("[data-hchip]"); if (hc) { S.haberChip = hc.dataset.hchip; S.haberSinir = 60; renderHaber(); return; }
     const yc = t.closest("[data-ychip]"); if (yc) { S.yerelChip = yc.dataset.ychip; renderYerel(); return; }
     const pt = t.closest("[data-ptab]"); if (pt) { S.ptab = pt.dataset.ptab; renderProfil(); return; }
@@ -591,7 +637,7 @@
       case "share": paylas(id); break;
       case "follow": ilSheet("takip"); break;
       case "ilsec": ilSec(a.dataset.il); break;
-      case "kurumsec": { const m = { Belediye: "Belediye", "Kamu Kurumu": "Kamu Kurumu", "Üniversite": "Üniversite", "Sağlık": "Sağlık", "Güvenlik": "Güvenlik" }; S.il = null; store.set("il", null); S.chip = m[a.dataset.k] || "hepsi"; sekme("akis"); window.scrollTo(0, 0); break; }
+      case "kurumsec": if (a.dataset.k === "Sağlık") { sekme("saglik"); window.scrollTo(0, 0); break; } { const m = { Belediye: "Belediye", "Kamu Kurumu": "Kamu Kurumu", "Üniversite": "Üniversite", "Sağlık": "Sağlık", "Güvenlik": "Güvenlik" }; S.il = null; store.set("il", null); S.chip = m[a.dataset.k] || "hepsi"; sekme("akis"); window.scrollTo(0, 0); break; }
       case "temizle": S.il = null; store.set("il", null); S.chip = "hepsi"; render(); break;
       case "reload": yukle(); toast("Yenileniyor"); break;
       case "installGizle": store.set("installGizle", true); a.closest(".install").remove(); break;

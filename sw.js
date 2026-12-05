@@ -1,5 +1,5 @@
 /* NS İlan service worker: uygulama kabuğu önbellekte, veri her zaman önce ağdan. */
-const SURUM = "ns-ilan-v1";
+const SURUM = "ns-ilan-v2";
 const KABUK = ["./", "index.html", "app.css", "app.js", "manifest.webmanifest", "icons/icon-192.png", "icons/apple-touch-icon.png"];
 
 self.addEventListener("install", (e) => {

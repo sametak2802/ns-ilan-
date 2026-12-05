@@ -202,13 +202,20 @@ def kurum_turu(m: str) -> str:
         return "Belediye"
     if "üniversite" in k or "enstitü" in k:
         return "Üniversite"
-    if re.search(r"hastane|sağlık bakanlığı|sağlık müdürlüğü|sağlık personeli|hemşire|ebe\b|tıp merkezi", k):
+    if re.search(r"hastane|sağlık bakanlığ|sağlık müdürlüğ|sağlık personeli|hemşire|ebe\b|tıp merkezi", k):
         return "Sağlık"
     if re.search(r"jandarma|emniyet|polis|msb|tsk|askeri|astsubay|subay|uzman çavuş|uzman erbaş|sahil güvenlik|gardiyan|infaz|cezaevi", k):
         return "Güvenlik"
     if re.search(r"bakanlı|müdürlü|başkanlı|valilik|kaymakam|tcdd|ptt|sgk|afad|dsi|tüik|diyanet|adalet|adliye|kurumu|tübitak|meteoroloji|karayolları|tapu|vergi|gelir idaresi|tbmm|merkez bankası|orman", k):
         return "Kamu Kurumu"
     return "Kamu"
+
+
+SAGLIK_BAK = re.compile(
+    r"sağlık bakanlığ|sağlık müdürlüğ|devlet hastane|şehir hastane|eğitim ve araştırma hastane|"
+    r"ağız ve diş sağlığı|toplum sağlığı|halk sağlığı|aile sağlığı|sağlık personeli|sağlık çalışan|"
+    r"hemşire|ebe alım|ebe ve|sağlık teknikeri|sağlık memuru|acil tıp teknisyeni|att alım|paramedik|"
+    r"hastane(si|lere|ye)? (personel|işçi|temizlik|güvenlik)|112 acil sağlık")
 
 
 def etiketler(m: str) -> dict:
@@ -236,6 +243,8 @@ def etiketler(m: str) -> dict:
         t["cocuk"] = True
     if re.search(r"engelli|ekpss", k):
         t["engelli"] = True
+    if SAGLIK_BAK.search(k) and (not re.search(r"üniversite|\biü\b|iü-|cerrahpaşa|tıp fakülte", k) or "sağlık bakanlığ" in k):
+        t["saglik"] = True
     return t
 
 
@@ -298,6 +307,17 @@ SAKARYA_SORGULARI = [
     ("Adapazarı Belediyesi when:7d", "yerel"),
     ("Serdivan Belediyesi when:7d", "yerel"),
     ("Erenler Belediyesi when:7d", "yerel"),
+]
+SAGLIK_SORGULARI = [
+    ("Sağlık Bakanlığı personel alımı when:14d", "ilan"),
+    ("Sağlık Bakanlığı sürekli işçi alımı when:21d", "ilan"),
+    ("Sağlık Bakanlığı sözleşmeli personel when:21d", "ilan"),
+    ("il sağlık müdürlüğü personel alımı when:21d", "ilan"),
+    ("devlet hastanesi personel alımı when:21d", "ilan"),
+    ("şehir hastanesi personel alımı when:30d", "ilan"),
+    ("Sakarya il sağlık müdürlüğü when:30d", "ilan"),
+    ("Sağlık Bakanlığı kura atama when:7d", "haber"),
+    ("Sağlık Bakanlığı KPSS tercih when:7d", "haber"),
 ]
 HABER_SORGULARI = [
     "KPSS when:3d",
@@ -508,6 +528,13 @@ def main() -> int:
             yerel = s.split(" Belediye")[0].replace("Sakarya Büyükşehir", "Büyükşehir")
         calistir(f"Sakarya: {s.split(' when')[0]}",
                  lambda s=s, tur=tur, yerel=yerel: [gn_kayit(h, tur, "Sakarya", yerel) for h in gn_oku(s)])
+        time.sleep(2)
+
+    print("Google Haberler: Sağlık Bakanlığı")
+    for s, tur in SAGLIK_SORGULARI:
+        sakarya = "Sakarya" if s.startswith("Sakarya") else None
+        calistir(f"Sağlık: {s.split(' when')[0]}",
+                 lambda s=s, tur=tur, sakarya=sakarya: [gn_kayit(h, tur, sakarya) for h in gn_oku(s)])
         time.sleep(2)
 
     print("Google Haberler: haber")

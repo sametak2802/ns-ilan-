@@ -357,3 +357,8 @@ main { max-width: var(--maxw); margin: 0 auto; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
 }
+
+/* ---------- Sağlık Bakanlığı ---------- */
+.saglik-head { --kbg: var(--k-saglik-bg); --kc: var(--k-saglik); }
+.saglik-head .view-title { color: var(--kc); }
+.sec-label { font: 700 17px/1.2 var(--display); margin: 18px 14px 10px; letter-spacing: -.01em; }
