@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NS İlan</title>
+<meta name="description" content="Kamu ve belediye iş ilanları, Sakarya öncelikli.">
+<meta name="theme-color" content="#F4F6FA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F1526" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="NS İlan">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="ptr" aria-hidden="true"><span class="ptr-spin"></span></div>
+
+<header class="top" id="top">
+  <button class="wordmark" id="wordmark" aria-label="En üste çık">
+    <svg viewBox="0 0 34 34" class="wm-stamp" aria-hidden="true"><circle cx="17" cy="17" r="15" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="17" cy="17" r="10.5" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 2.2"/><text x="17" y="21.2" text-anchor="middle" font-size="11" font-weight="800" fill="currentColor" font-family="Bricolage Grotesque, system-ui">NS</text></svg>
+    <span>İlan</span>
+  </button>
+  <div class="top-actions">
+    <button class="icon-btn" id="btnBildirim" aria-label="Bildirimler"></button>
+    <button class="icon-btn" id="btnKayit" aria-label="Kaydedilenler"></button>
+  </div>
+</header>
+
+<main id="main">
+  <section class="view" id="v-akis" data-view="akis">
+    <div class="stories" id="stories" role="list"></div>
+    <div class="filterbar">
+      <button class="il-picker" id="ilPicker"></button>
+      <div class="chips" id="chips"></div>
+    </div>
+    <div id="akisIcerik"></div>
+  </section>
+
+  <section class="view" id="v-ara" data-view="ara" hidden>
+    <div class="search-wrap">
+      <label class="search">
+        <span class="search-ico" id="searchIco"></span>
+        <input id="q" type="search" placeholder="İlan, kurum ya da il ara" autocomplete="off" enterkeyhint="search">
+      </label>
+    </div>
+    <div id="araIcerik"></div>
+  </section>
+
+  <section class="view" id="v-haber" data-view="haber" hidden>
+    <h1 class="view-title">Haberler</h1>
+    <div class="chips chips-pad" id="haberChips"></div>
+    <div id="haberIcerik" class="rows"></div>
+  </section>
+
+  <section class="view" id="v-yerel" data-view="yerel" hidden>
+    <h1 class="view-title">Sakarya yerel</h1>
+    <p class="view-sub">Büyükşehir, Adapazarı, Serdivan ve Erenler belediyelerinin duyuruları.</p>
+    <div class="chips chips-pad" id="yerelChips"></div>
+    <label class="switch-row">
+      <span>Sadece personel ve işe alım</span>
+      <input type="checkbox" id="yerelPersonel" class="switch">
+    </label>
+    <div id="yerelIcerik" class="rows"></div>
+  </section>
+
+  <section class="view" id="v-profil" data-view="profil" hidden>
+    <div id="profilIcerik"></div>
+  </section>
+</main>
+
+<nav class="tabbar" id="tabbar" aria-label="Sekmeler">
+  <button data-tab="akis" class="on" aria-label="Akış"></button>
+  <button data-tab="ara" aria-label="Ara"></button>
+  <button data-tab="haber" aria-label="Haberler"></button>
+  <button data-tab="yerel" aria-label="Sakarya yerel"></button>
+  <button data-tab="profil" aria-label="Profil"></button>
+</nav>
+
+<div class="sheet-back" id="sheetBack" hidden></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" hidden>
+  <div class="sheet-grip"></div>
+  <div class="sheet-body" id="sheetBody"></div>
+</div>
+
+<div class="story" id="story" hidden role="dialog" aria-modal="true" aria-label="Hikâye"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
