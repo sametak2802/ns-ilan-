@@ -48,7 +48,10 @@
   const kstyle = (k) => { const v = KVAR[k] || "kamu"; return `--kbg:var(--k-${v}-bg);--kc:var(--k-${v})`; };
 
   const ILLER = ["Adana","Adıyaman","Afyonkarahisar","Ağrı","Aksaray","Amasya","Ankara","Antalya","Ardahan","Artvin","Aydın","Balıkesir","Bartın","Batman","Bayburt","Bilecik","Bingöl","Bitlis","Bolu","Burdur","Bursa","Çanakkale","Çankırı","Çorum","Denizli","Diyarbakır","Düzce","Edirne","Elazığ","Erzincan","Erzurum","Eskişehir","Gaziantep","Giresun","Gümüşhane","Hakkari","Hatay","Iğdır","Isparta","İstanbul","İzmir","Kahramanmaraş","Karabük","Karaman","Kars","Kastamonu","Kayseri","Kilis","Kırıkkale","Kırklareli","Kırşehir","Kocaeli","Konya","Kütahya","Malatya","Manisa","Mardin","Mersin","Muğla","Muş","Nevşehir","Niğde","Ordu","Osmaniye","Rize","Sakarya","Samsun","Şanlıurfa","Siirt","Sinop","Şırnak","Sivas","Tekirdağ","Tokat","Trabzon","Tunceli","Uşak","Van","Yalova","Yozgat","Zonguldak"];
-  const NTFY = "ns-ilan-c0d31292";
+  const guvenliUrl = (u) => (/^https?:\/\/[^\s"'<>]+$/i.test(String(u || "").trim()) ? String(u).trim() : "#");
+  const temizKayit = (k) => k && typeof k === "object" && /^[0-9a-f]{14}$/.test(k.id) && typeof k.baslik === "string" &&
+    ({ ...k, url: guvenliUrl(k.url), foto: k.foto && guvenliUrl(k.foto) !== "#" ? k.foto : undefined,
+       kurum: KVAR[k.kurum] ? k.kurum : "Kamu", il: ILLER.includes(k.il) ? k.il : null });
 
   // ------------------------------------------------------------ yardımcılar
   const $ = (s, r = document) => r.querySelector(s);
@@ -84,13 +87,17 @@
   // ------------------------------------------------------------ durum
   const S = {
     data: [], byId: new Map(), guncelleme: null, durum: null, yuklendi: false, hata: null,
-    tab: "akis", il: store.get("il", null), chip: "hepsi", saglikChip: "hepsi", haberChip: "hepsi", yerelChip: "hepsi",
+    tab: "akis", il: null, chip: "hepsi", saglikChip: "hepsi", haberChip: "hepsi", yerelChip: "hepsi",
     yerelPersonel: store.get("yerelPersonel", false), q: "", ptab: "kayit",
-    likes: new Set(store.get("likes", [])), saves: store.get("saves", {}),
+    likes: new Set(store.get("likes", []).filter((x) => /^[0-9a-f]{14}$/.test(x))), saves: {},
     follow: store.get("follow", ["Sakarya"]), seen: store.get("seen", {}),
     prevVisit: store.get("lastVisit", 0), scroll: {},
   };
   store.set("lastVisit", Date.now());
+  { const il = store.get("il", null); S.il = ILLER.includes(il) ? il : null; }
+  S.follow = (Array.isArray(S.follow) ? S.follow : []).filter((x) => ILLER.includes(x));
+  if (!S.follow.includes("Sakarya")) S.follow.unshift("Sakarya");
+  for (const [id, k] of Object.entries(store.get("saves", {}))) { const t = temizKayit(k); if (t && t.id === id) S.saves[id] = t; }
   const yeniMi = (k) => S.prevVisit && !k.eski && Date.parse(k.ilk || 0) > S.prevVisit;
 
   // ------------------------------------------------------------ tema
@@ -113,7 +120,7 @@
       const j = await r1.json();
       if (sessiz && j.guncelleme === S.guncelleme) return;
       akistaAsagida = sessiz && S.tab === "akis" && scrollY > 300 && S.data.length;
-      S.data = (j.kayitlar || []).slice().sort(sirala);
+      S.data = (Array.isArray(j.kayitlar) ? j.kayitlar : []).map(temizKayit).filter(Boolean).sort(sirala);
       S.byId = new Map(S.data.map((k) => [k.id, k]));
       S.guncelleme = j.guncelleme;
       S.durum = r2 && r2.ok ? await r2.json() : null;
@@ -181,7 +188,7 @@
         <div class="post-who"><b><span>${esc(k.kaynak)}</span>${resmi(k) ? I.verified : ""}</b><small>${esc(yer)}</small></div>
         ${yeniMi(k) ? '<span class="yeni">Yeni</span>' : ""}
       </header>
-      ${k.foto ? `<img class="photo" src="${esc(k.foto)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ""}
+      ${k.foto ? `<img class="photo" src="${esc(guvenliUrl(k.foto))}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ""}
       <div class="paper${k.foto ? " has-photo" : ""}" data-dbl>
         ${k.foto ? "" : seal(k, "p")}
         <h3${k.baslik.length > 85 ? ' class="uzun"' : ""}>${esc(k.baslik)}</h3>
@@ -193,7 +200,7 @@
         <button class="act" data-act="share" aria-label="Paylaş">${I.send}</button>
         <button class="act${saved ? " saved" : ""}" data-act="save" aria-label="Kaydet" aria-pressed="${saved}">${saved ? I.bookmarkOn : I.bookmark}</button>
         <span class="spacer"></span>
-        <a class="git" href="${esc(k.url)}" target="_blank" rel="noopener" data-act="open">İlana git ${I.out}</a>
+        <a class="git" href="${esc(guvenliUrl(k.url))}" target="_blank" rel="noopener" data-act="open">İlana git ${I.out}</a>
       </div>
       <div class="caption"><div class="meta">${esc(zamanYazi(k))}</div></div>
     </article>`;
@@ -203,8 +210,8 @@
     const ico = opt.harf ? `<div class="row-ico" style="${kstyle(k.kurum)}">${esc(kaynakHarf(k.kaynak))}</div>` : `<div class="row-ico" style="${kstyle(k.kurum)}">${I[k.kurum] || I.Kamu}</div>`;
     const alt = [k.kaynak, k.il && k.il !== "Sakarya" || opt.ilGoster ? k.il : null, zamanYazi(k)].filter(Boolean).join(", ");
     return `<div class="row" data-id="${k.id}">
-      ${k.foto ? `<img class="row-thumb" src="${esc(k.foto)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ico}
-      <a class="row-body" href="${esc(k.url)}" target="_blank" rel="noopener">
+      ${k.foto ? `<img class="row-thumb" src="${esc(guvenliUrl(k.foto))}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ico}
+      <a class="row-body" href="${esc(guvenliUrl(k.url))}" target="_blank" rel="noopener">
         <b>${k.personel && k.tur === "yerel" ? '<span class="pers">İşe alım: </span>' : ""}${esc(k.baslik)}</b>
         ${k.ozet ? `<div class="ozet">${esc(k.ozet)}</div>` : ""}
         <small>${esc(alt)}${yeniMi(k) ? ' <span class="yeni">Yeni</span>' : ""}</small>
@@ -259,7 +266,7 @@
       const sak = akisKaynak().filter((k) => k.il === "Sakarya" && !k.eski && zaman(k) > sinir).slice(0, 12);
       if (sak.length) {
         html += `<section class="strip"><div class="strip-head"><h2>Sakarya'da <i>bu hafta</i></h2><button data-act="ilsec" data-il="Sakarya">Tümünü gör</button></div><div class="strip-row">
-          ${sak.map((k) => `<a class="mini${k.tur === "yerel" ? " yerel" : ""}" href="${esc(k.url)}" target="_blank" rel="noopener"><small>${esc(k.kaynak)}</small><strong>${esc(k.baslik)}</strong><span class="mini-foot">${esc(zamanYazi(k))}</span></a>`).join("")}
+          ${sak.map((k) => `<a class="mini${k.tur === "yerel" ? " yerel" : ""}" href="${esc(guvenliUrl(k.url))}" target="_blank" rel="noopener"><small>${esc(k.kaynak)}</small><strong>${esc(k.baslik)}</strong><span class="mini-foot">${esc(zamanYazi(k))}</span></a>`).join("")}
         </div></section>`;
       }
     }
@@ -410,7 +417,7 @@
       <div class="prof-name"><b>${esc(ad || "Profilim")}</b><p>Takip: ${esc(S.follow.join(", "))}</p></div>
       <div class="prof-btns"><button class="btn ghost" data-act="adDuzenle">Profili düzenle</button><button class="btn ghost" data-act="follow">İlleri düzenle</button></div>
       <div class="ptabs"><button class="${S.ptab === "kayit" ? "on" : ""}" data-ptab="kayit" aria-label="Kaydedilenler">${S.ptab === "kayit" ? I.bookmarkOn : I.bookmark}</button><button class="${S.ptab === "begeni" ? "on" : ""}" data-ptab="begeni" aria-label="Beğenilenler">${S.ptab === "begeni" ? I.heartOn : I.heart}</button></div>
-      ${liste.length ? `<div class="pgrid">${liste.map((k) => `<a class="pcell" style="${kstyle(k.kurum)}" href="${esc(k.url)}" target="_blank" rel="noopener"><b>${esc(k.baslik)}</b><small>${esc(k.il || "Türkiye")}</small></a>`).join("")}</div>`
+      ${liste.length ? `<div class="pgrid">${liste.map((k) => `<a class="pcell" style="${kstyle(k.kurum)}" href="${esc(guvenliUrl(k.url))}" target="_blank" rel="noopener"><b>${esc(k.baslik)}</b><small>${esc(k.il || "Türkiye")}</small></a>`).join("")}</div>`
         : empty(S.ptab === "kayit" ? I.bookmark : I.heart, S.ptab === "kayit" ? "Kaydettiğin ilanlar burada" : "Beğendiğin ilanlar burada", S.ptab === "kayit" ? "Bir ilanın altındaki kaydet işaretine dokun, ilan süresi dolsa bile burada kalır." : "Bir ilanı beğenmek için kalbe ya da ilana iki kez dokun.")}
       <div class="set">
         <button class="set-row" data-act="bildirim">${I.bell}<span>Bildirimler</span><small>Sakarya ilanları</small></button>
@@ -475,13 +482,15 @@
   }
   async function paylas(id) {
     const k = S.byId.get(id) || S.saves[id]; if (!k) return;
-    const metin = `${k.baslik}\n${k.url}`;
+    const url = guvenliUrl(k.url);
+    const metin = `${k.baslik}\n${url}`;
     try {
-      if (navigator.share) await navigator.share({ title: k.baslik, text: k.baslik, url: k.url });
+      if (navigator.share) await navigator.share({ title: k.baslik, text: k.baslik, url });
       else { await navigator.clipboard.writeText(metin); toast("Bağlantı kopyalandı"); }
     } catch { /* paylaşım iptal */ }
   }
   function ilSec(il) {
+    il = ILLER.includes(il) ? il : null;
     S.il = il; store.set("il", il); S.chip = "hepsi";
     if (S.tab !== "akis") sekme("akis"); else render();
     window.scrollTo(0, 0);
@@ -530,11 +539,10 @@
       <ol class="steps">
         <li><div>App Store'dan <b>ntfy</b> uygulamasını indir.</div></li>
         <li><div>Uygulamayı aç, sağ üstteki <b>+</b> düğmesine dokun.</div></li>
-        <li><div>Konu adı olarak aşağıdakini yapıştır ve <b>Subscribe</b>'a bas.</div></li>
+        <li><div>Konu adını Samet'ten iste, yapıştır ve <b>Subscribe</b>'a bas.</div></li>
       </ol>
-      <div class="code"><span>${NTFY}</span><button class="btn ghost" style="height:34px" data-act="kopyala">Kopyala</button></div>
-      <a class="btn wide sak" href="https://apps.apple.com/app/ntfy/id1625396347" target="_blank" rel="noopener">ntfy'yi App Store'da aç</a>
-      <p style="color:var(--ink-3);font-size:13px;margin-top:12px">Bildirimler saatte bir kontrol edilir. Android'de aynı uygulama Google Play'de de var.</p>`);
+      <p style="color:var(--ink-3);font-size:13px;margin-top:10px">Konu adı güvenlik için uygulamada yazmıyor. Bilen herkes bildirim gönderebileceği için kimseyle paylaşma.</p>
+      <a class="btn wide sak" href="https://apps.apple.com/app/ntfy/id1625396347" target="_blank" rel="noopener">ntfy'yi App Store'da aç</a>`);
   }
   function temaSheet() {
     const t = store.get("tema", "oto");
@@ -589,9 +597,9 @@
     $("#story").innerHTML = `<div class="story-frame" data-id="${k.id}">
       <div class="story-bars">${liste.map((_, j) => `<i class="${j < i ? "done" : ""}"><b${j === i ? ' id="stBar"' : ""}></b></i>`).join("")}</div>
       <div class="story-head"><span class="st-face"><b>${esc(il.slice(0, 3))}</b></span><div><b>${esc(il)}</b><small>${esc(zamanYazi(k))}</small></div><button data-act="stKapat" aria-label="Kapat">${I.x}</button></div>
-      <div class="story-card" style="${kstyle(k.kurum)}">${k.foto ? `<img src="${esc(k.foto)}" alt="" referrerpolicy="no-referrer">` : ""}${seal(k, "s")}<h3>${esc(k.baslik)}</h3>${tagsHtml(k)}<div class="meta">${esc(k.kaynak)}</div></div>
+      <div class="story-card" style="${kstyle(k.kurum)}">${k.foto ? `<img src="${esc(guvenliUrl(k.foto))}" alt="" referrerpolicy="no-referrer">` : ""}${seal(k, "s")}<h3>${esc(k.baslik)}</h3>${tagsHtml(k)}<div class="meta">${esc(k.kaynak)}</div></div>
       <div class="story-tap l" data-st="-1"></div><div class="story-tap r" data-st="1"></div>
-      <div class="story-foot"><a href="${esc(k.url)}" target="_blank" rel="noopener" data-act="stAc">İlana git</a><button class="${liked ? "liked" : ""}" data-act="stLike" aria-label="Beğen">${liked ? I.heartOn : I.heart}</button><button data-act="share" aria-label="Paylaş">${I.send}</button></div>
+      <div class="story-foot"><a href="${esc(guvenliUrl(k.url))}" target="_blank" rel="noopener" data-act="stAc">İlana git</a><button class="${liked ? "liked" : ""}" data-act="stLike" aria-label="Beğen">${liked ? I.heartOn : I.heart}</button><button data-act="share" aria-label="Paylaş">${I.send}</button></div>
     </div>`;
     ST.gecen = 0; ST.t0 = performance.now();
     cancelAnimationFrame(ST.raf); ST.raf = requestAnimationFrame(hikayeTik);
@@ -649,7 +657,6 @@
       case "adDuzenle": adSheet(); break;
       case "adKaydet": store.set("ad", $("#adInput").value.trim()); sheetKapat(); renderProfil(); toast("Kaydedildi"); break;
       case "sheetKapat": sheetKapat(); break;
-      case "kopyala": navigator.clipboard?.writeText(NTFY).then(() => toast("Kopyalandı"), () => toast(NTFY)); break;
       case "stKapat": hikayeKapat(); break;
       case "stLike": { const on = begen(ST.liste[ST.i].id); a.classList.toggle("liked", on); a.innerHTML = on ? I.heartOn : I.heart; break; }
       case "stAc": if (ST) ST.dur = true; break;

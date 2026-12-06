@@ -28,7 +28,7 @@ Bir kaynak bozulursa uygulamada **Profil → Kaynak durumu** ekranında kırmız
 
 ## Bildirimler
 
-Sakarya'da yeni ilan ya da çocuk gelişimi ilanı çıkınca [ntfy](https://ntfy.sh) üzerinden bildirim gider. Telefona ntfy uygulamasını kurup `ns-ilan-c0d31292` konusuna abone olmak yeterli. Konu adı workflow dosyasındaki `NTFY_TOPIC` satırında.
+Sakarya'da yeni ilan ya da çocuk gelişimi ilanı çıkınca [ntfy](https://ntfy.sh) üzerinden bildirim gider. Konu adı repoda yazmaz, GitHub'da **Settings → Secrets and variables → Actions** altında `NTFY_TOPIC` adlı gizli değişkende durur. Telefona ntfy uygulamasını kurup bu konuya abone olmak yeterli.
 
 ## Elle çalıştırma
 

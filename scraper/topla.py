@@ -24,7 +24,7 @@ import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from pathlib import Path
-from urllib.parse import quote_plus, urljoin
+from urllib.parse import quote, quote_plus, urljoin, urlparse
 
 import requests
 from bs4 import BeautifulSoup
@@ -70,6 +70,32 @@ def iso_oku(s: str | None) -> datetime | None:
         return datetime.fromisoformat(s.replace("Z", "+00:00"))
     except ValueError:
         return None
+
+
+KONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\u200b-\u200f\u202a-\u202e\u2066-\u2069]")
+
+
+def guvenli_url(u: str | None) -> str | None:
+    """Sadece http/https bağlantılara izin ver (javascript:, data: vb. engellenir)."""
+    if not u:
+        return None
+    u = u.strip()
+    return u if re.match(r"^https?://[^\s\"'<>]+$", u, re.I) else None
+
+
+def temizle(k: dict) -> dict | None:
+    """Kaynaktan gelen her kaydı yazmadan önce temizle."""
+    for alan in ("baslik", "ozet", "kaynak"):
+        if isinstance(k.get(alan), str):
+            k[alan] = KONTROL.sub("", k[alan]).strip()[: 300 if alan != "ozet" else 400]
+    k["url"] = guvenli_url(k.get("url"))
+    if "foto" in k:
+        k["foto"] = guvenli_url(k.get("foto"))
+    if not k.get("url") or not k.get("baslik"):
+        return None
+    if not re.fullmatch(r"[0-9a-f]{14}", k.get("id", "")):
+        return None
+    return k
 
 
 def getir(url: str, **kw) -> requests.Response:
@@ -406,7 +432,7 @@ def serdivan() -> list[dict]:
             "tur": "yerel", "yerel": "Serdivan",
             "baslik": baslik,
             "ozet": (x.get("aciklama") or "")[:240],
-            "url": f"{taban}/haberler/{x.get('slug')}",
+            "url": f"{taban}/haberler/{quote(str(x.get('slug') or ''), safe='-_')}",
             "kaynak": "Serdivan Belediyesi",
             "il": "Sakarya", "kurum": "Belediye",
             "tarih": x.get("yayin_tarihi") or x.get("publishedAt"),
@@ -425,6 +451,8 @@ def html_liste(url: str, desen: str, ad: str) -> list[dict]:
         if not re.search(desen, href):
             continue
         tam = urljoin(url, href)
+        if urlparse(tam).netloc != urlparse(url).netloc or not tam.startswith("https://"):
+            continue  # sadece belediyenin kendi sitesindeki duyurular
         if tam in gorulen:
             continue
         baslik = a.get_text(" ", strip=True)
@@ -458,7 +486,7 @@ def erenler() -> list[dict]:
 
 def bildir(yeniler: list[dict]) -> None:
     konu = os.environ.get("NTFY_TOPIC", "").strip()
-    if not konu or not yeniler:
+    if not konu or not yeniler or not re.fullmatch(r"[A-Za-z0-9_-]{12,64}", konu):
         return
     onemli = [k for k in yeniler if k["tur"] == "ilan" and (k.get("il") == "Sakarya" or k.get("cocuk"))]
     onemli += [k for k in yeniler if k["tur"] == "yerel" and k.get("personel")]
@@ -494,7 +522,7 @@ def main() -> int:
     def calistir(ad: str, fn, ilk_tarihsiz: bool = False):
         ilk = ad not in kaynak_durum or not kaynak_durum[ad].get("ok_sayisi")
         try:
-            sonuc = [s for s in fn() if s]
+            sonuc = [t for t in (temizle(s) for s in fn() if s) if t]
             for s in sonuc:
                 if s.get("tarih") is None and ilk_tarihsiz and ilk:
                     s["eski"] = True  # ilk taramada bulunanlar: tarihi bilinmiyor
@@ -553,6 +581,7 @@ def main() -> int:
         try:
             for h in gn_oku(f'"{il}" personel alımı when:14d'):
                 k = gn_kayit(h, "ilan", sorgu_il=None)
+                k = temizle(k) if k else None
                 if k and k["tur"] == "ilan":
                     k["il"] = k["il"] or il
                     toplananlar.append(k)
