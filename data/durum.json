@@ -1,240 +1,240 @@
 {
- "guncelleme": "2026-12-31T10:58:43Z",
- "tur": 81,
+ "guncelleme": "2026-12-31T18:47:20Z",
+ "tur": 82,
  "kaynaklar": {
   "Serdivan Belediyesi": {
    "ok": true,
    "adet": 60,
-   "zaman": "2026-12-31T10:58:43Z",
-   "ok_sayisi": 81
+   "zaman": "2026-12-31T18:47:20Z",
+   "ok_sayisi": 82
   },
   "Adapazarı Belediyesi": {
    "ok": true,
    "adet": 27,
-   "zaman": "2026-12-31T10:58:43Z",
-   "ok_sayisi": 78
+   "zaman": "2026-12-31T18:47:20Z",
+   "ok_sayisi": 79
   },
   "Erenler Belediyesi": {
    "ok": true,
    "adet": 12,
-   "zaman": "2026-12-31T10:58:43Z",
-   "ok_sayisi": 81
+   "zaman": "2026-12-31T18:47:20Z",
+   "ok_sayisi": 82
   },
   "Haber araması: belediye personel alımı": {
    "ok": true,
    "adet": 80,
-   "zaman": "2026-12-31T10:58:43Z",
-   "ok_sayisi": 81
+   "zaman": "2026-12-31T18:47:20Z",
+   "ok_sayisi": 82
   },
   "Haber araması: belediye işçi alımı": {
    "ok": true,
-   "adet": 83,
-   "zaman": "2026-12-31T10:58:43Z",
-   "ok_sayisi": 81
+   "adet": 85,
+   "zaman": "2026-12-31T18:47:20Z",
+   "ok_sayisi": 82
   },
   "Haber araması: belediye zabıta itfaiye alımı": {
    "ok": true,
-   "adet": 18,
-   "zaman": "2026-12-31T10:58:43Z",
-   "ok_sayisi": 81
+   "adet": 17,
+   "zaman": "2026-12-31T18:47:20Z",
+   "ok_sayisi": 82
   },
   "Haber araması: kamu personel alımı ilanı": {
    "ok": true,
-   "adet": 94,
-   "zaman": "2026-12-31T10:58:43Z",
-   "ok_sayisi": 81
+   "adet": 95,
+   "zaman": "2026-12-31T18:47:20Z",
+   "ok_sayisi": 82
   },
   "Haber araması: sözleşmeli personel alımı": {
    "ok": true,
    "adet": 97,
-   "zaman": "2026-12-31T10:58:43Z",
-   "ok_sayisi": 81
+   "zaman": "2026-12-31T18:47:20Z",
+   "ok_sayisi": 82
   },
   "Haber araması: İŞKUR kamu işçi alımı": {
    "ok": true,
-   "adet": 89,
-   "zaman": "2026-12-31T10:58:43Z",
-   "ok_sayisi": 81
+   "adet": 87,
+   "zaman": "2026-12-31T18:47:20Z",
+   "ok_sayisi": 82
   },
   "Haber araması: üniversite sözleşmeli personel alımı": {
    "ok": true,
-   "adet": 65,
-   "zaman": "2026-12-31T10:58:43Z",
-   "ok_sayisi": 81
+   "adet": 73,
+   "zaman": "2026-12-31T18:47:20Z",
+   "ok_sayisi": 82
   },
   "Haber araması: hastane personel alımı kamu": {
    "ok": true,
-   "adet": 74,
-   "zaman": "2026-12-31T10:58:43Z",
-   "ok_sayisi": 81
+   "adet": 84,
+   "zaman": "2026-12-31T18:47:20Z",
+   "ok_sayisi": 82
   },
   "Haber araması: KPSS şartsız personel alımı": {
    "ok": true,
-   "adet": 60,
-   "zaman": "2026-12-31T10:58:43Z",
-   "ok_sayisi": 81
+   "adet": 61,
+   "zaman": "2026-12-31T18:47:20Z",
+   "ok_sayisi": 82
   },
   "Haber araması: memur alımı ilanı": {
    "ok": true,
-   "adet": 93,
-   "zaman": "2026-12-31T10:58:43Z",
-   "ok_sayisi": 81
+   "adet": 90,
+   "zaman": "2026-12-31T18:47:20Z",
+   "ok_sayisi": 82
   },
   "Haber araması: çocuk gelişimci alımı": {
    "ok": true,
-   "adet": 9,
-   "zaman": "2026-12-31T10:58:43Z",
-   "ok_sayisi": 81
+   "adet": 8,
+   "zaman": "2026-12-31T18:47:20Z",
+   "ok_sayisi": 82
   },
   "Haber araması: kreş personel alımı belediye": {
    "ok": true,
    "adet": 2,
-   "zaman": "2026-12-31T10:58:43Z",
-   "ok_sayisi": 81
+   "zaman": "2026-12-31T18:47:20Z",
+   "ok_sayisi": 82
   },
   "Haber araması: önlisans mezunu personel alımı kamu": {
    "ok": true,
-   "adet": 24,
-   "zaman": "2026-12-31T10:58:43Z",
-   "ok_sayisi": 81
+   "adet": 26,
+   "zaman": "2026-12-31T18:47:20Z",
+   "ok_sayisi": 82
   },
   "Sakarya: Sakarya personel alımı": {
    "ok": true,
    "adet": 76,
-   "zaman": "2026-12-31T10:58:43Z",
-   "ok_sayisi": 81
+   "zaman": "2026-12-31T18:47:20Z",
+   "ok_sayisi": 82
   },
   "Sakarya: Sakarya belediyesi işçi alımı": {
    "ok": true,
-   "adet": 25,
-   "zaman": "2026-12-31T10:58:43Z",
-   "ok_sayisi": 81
+   "adet": 24,
+   "zaman": "2026-12-31T18:47:20Z",
+   "ok_sayisi": 82
   },
   "Sakarya: SASKİ personel alımı": {
    "ok": true,
-   "adet": 0,
-   "zaman": "2026-12-31T10:58:43Z",
-   "ok_sayisi": 81
+   "adet": 1,
+   "zaman": "2026-12-31T18:47:20Z",
+   "ok_sayisi": 82
   },
   "Sakarya: Sakarya Büyükşehir Belediyesi": {
    "ok": true,
    "adet": 86,
-   "zaman": "2026-12-31T10:58:43Z",
-   "ok_sayisi": 81
+   "zaman": "2026-12-31T18:47:20Z",
+   "ok_sayisi": 82
   },
   "Sakarya: Adapazarı Belediyesi": {
    "ok": true,
-   "adet": 44,
-   "zaman": "2026-12-31T10:58:43Z",
-   "ok_sayisi": 81
+   "adet": 43,
+   "zaman": "2026-12-31T18:47:20Z",
+   "ok_sayisi": 82
   },
   "Sakarya: Serdivan Belediyesi": {
    "ok": true,
-   "adet": 50,
-   "zaman": "2026-12-31T10:58:43Z",
-   "ok_sayisi": 81
+   "adet": 56,
+   "zaman": "2026-12-31T18:47:20Z",
+   "ok_sayisi": 82
   },
   "Sakarya: Erenler Belediyesi": {
    "ok": true,
-   "adet": 40,
-   "zaman": "2026-12-31T10:58:43Z",
-   "ok_sayisi": 81
+   "adet": 42,
+   "zaman": "2026-12-31T18:47:20Z",
+   "ok_sayisi": 82
   },
   "Sağlık: Sağlık Bakanlığı personel alımı": {
    "ok": true,
-   "adet": 97,
-   "zaman": "2026-12-31T10:58:43Z",
-   "ok_sayisi": 81
+   "adet": 98,
+   "zaman": "2026-12-31T18:47:20Z",
+   "ok_sayisi": 82
   },
   "Sağlık: Sağlık Bakanlığı sürekli işçi alımı": {
    "ok": true,
    "adet": 90,
-   "zaman": "2026-12-31T10:58:43Z",
-   "ok_sayisi": 81
+   "zaman": "2026-12-31T18:47:20Z",
+   "ok_sayisi": 82
   },
   "Sağlık: Sağlık Bakanlığı sözleşmeli personel": {
    "ok": true,
    "adet": 99,
-   "zaman": "2026-12-31T10:58:43Z",
-   "ok_sayisi": 81
+   "zaman": "2026-12-31T18:47:20Z",
+   "ok_sayisi": 82
   },
   "Sağlık: il sağlık müdürlüğü personel alımı": {
    "ok": true,
-   "adet": 80,
-   "zaman": "2026-12-31T10:58:43Z",
-   "ok_sayisi": 81
+   "adet": 79,
+   "zaman": "2026-12-31T18:47:20Z",
+   "ok_sayisi": 82
   },
   "Sağlık: devlet hastanesi personel alımı": {
    "ok": true,
-   "adet": 86,
-   "zaman": "2026-12-31T10:58:43Z",
-   "ok_sayisi": 81
+   "adet": 88,
+   "zaman": "2026-12-31T18:47:20Z",
+   "ok_sayisi": 82
   },
   "Sağlık: şehir hastanesi personel alımı": {
    "ok": true,
-   "adet": 80,
-   "zaman": "2026-12-31T10:58:43Z",
-   "ok_sayisi": 81
+   "adet": 81,
+   "zaman": "2026-12-31T18:47:20Z",
+   "ok_sayisi": 82
   },
   "Sağlık: Sakarya il sağlık müdürlüğü": {
    "ok": true,
-   "adet": 4,
-   "zaman": "2026-12-31T10:58:43Z",
-   "ok_sayisi": 81
+   "adet": 5,
+   "zaman": "2026-12-31T18:47:20Z",
+   "ok_sayisi": 82
   },
   "Sağlık: Sağlık Bakanlığı kura atama": {
    "ok": true,
-   "adet": 41,
-   "zaman": "2026-12-31T10:58:43Z",
-   "ok_sayisi": 81
+   "adet": 45,
+   "zaman": "2026-12-31T18:47:20Z",
+   "ok_sayisi": 82
   },
   "Sağlık: Sağlık Bakanlığı KPSS tercih": {
    "ok": true,
    "adet": 99,
-   "zaman": "2026-12-31T10:58:43Z",
-   "ok_sayisi": 81
+   "zaman": "2026-12-31T18:47:20Z",
+   "ok_sayisi": 82
   },
   "Gündem: KPSS": {
    "ok": true,
-   "adet": 98,
-   "zaman": "2026-12-31T10:58:43Z",
-   "ok_sayisi": 81
+   "adet": 99,
+   "zaman": "2026-12-31T18:47:20Z",
+   "ok_sayisi": 82
   },
   "Gündem: ÖSYM KPSS tercih": {
    "ok": true,
    "adet": 99,
-   "zaman": "2026-12-31T10:58:43Z",
-   "ok_sayisi": 81
+   "zaman": "2026-12-31T18:47:20Z",
+   "ok_sayisi": 82
   },
   "Gündem: kamu personel alımı": {
    "ok": true,
    "adet": 100,
-   "zaman": "2026-12-31T10:58:43Z",
-   "ok_sayisi": 81
+   "zaman": "2026-12-31T18:47:20Z",
+   "ok_sayisi": 82
   },
   "Gündem: memur alımı": {
    "ok": true,
-   "adet": 98,
-   "zaman": "2026-12-31T10:58:43Z",
-   "ok_sayisi": 81
+   "adet": 96,
+   "zaman": "2026-12-31T18:47:20Z",
+   "ok_sayisi": 82
   },
   "Gündem: kamu işçi kadro": {
    "ok": true,
-   "adet": 65,
-   "zaman": "2026-12-31T10:58:43Z",
-   "ok_sayisi": 81
+   "adet": 67,
+   "zaman": "2026-12-31T18:47:20Z",
+   "ok_sayisi": 82
   },
   "Gündem: sözleşmeli personel kadro": {
    "ok": true,
    "adet": 100,
-   "zaman": "2026-12-31T10:58:43Z",
-   "ok_sayisi": 81
+   "zaman": "2026-12-31T18:47:20Z",
+   "ok_sayisi": 82
   },
   "İl il tarama": {
    "ok": true,
    "adet": 13,
-   "zaman": "2026-12-31T10:58:43Z",
-   "not": "Sinop, Şırnak, Sivas, Tekirdağ, Tokat, Trabzon, Tunceli, Uşak, Van, Yalova, Yozgat, Zonguldak, Sakarya",
+   "zaman": "2026-12-31T18:47:20Z",
+   "not": "Adana, Adıyaman, Afyonkarahisar, Ağrı, Aksaray, Amasya, Ankara, Antalya, Ardahan, Artvin, Aydın, Balıkesir, Sakarya",
    "ok_sayisi": 1
   }
  }
